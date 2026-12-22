@@ -1,0 +1,8 @@
+[package]
+name = "qw-core"
+version = "0.2.0"
+edition = "2021"
+description = "Shared state machine, transcript cleanup, and trigger helpers for quick-write"
+
+[dependencies]
+regex = "1"

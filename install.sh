@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Sets up qw-bridge for your user. Run it again after a git pull to update.
+# Builds and sets up qw-bridge (Rust) for your user. Run it again after a git pull to update.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 bin=$HOME/.local/bin
 conf=${XDG_CONFIG_HOME:-$HOME/.config}
 hypr=$conf/hypr
-bridge='python3 [^ ]*qw-bridge'
 relogin=
 
 say() { printf '==> %s\n' "$*"; }
@@ -14,10 +13,9 @@ die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
 
 [ -x /usr/bin/claude-desktop ] || die "Claude Desktop isn't installed (no /usr/bin/claude-desktop)"
 [ -f "$hypr/hyprland.lua" ] || die "no $hypr/hyprland.lua, qw-bridge needs Hyprland's Lua config"
-python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || die "qw-bridge needs Python 3.11 or newer"
+command -v cargo >/dev/null || die "qw-bridge needs Rust/Cargo (https://rustup.rs/)"
 
 missing=()
-python3 -c 'import Xlib' 2>/dev/null || missing+=(python-xlib)
 command -v ydotool >/dev/null || missing+=(ydotool)
 command -v wl-copy >/dev/null || missing+=(wl-clipboard)
 if [ ${#missing[@]} -gt 0 ]; then
@@ -41,7 +39,11 @@ fi || die "couldn't enable ydotoold, start it yourself so it listens on \$XDG_RU
 if [ -e "$bin/claude-desktop" ] && ! grep -q 'ozone-platform=x11' "$bin/claude-desktop"; then
     die "$bin/claude-desktop exists and isn't this project's wrapper, move it out of the way and run this again"
 fi
-install -Dm755 qw-bridge "$bin/qw-bridge"
+
+say "building qw-bridge in release mode"
+cargo build --release -p qw-bridge
+
+install -Dm755 target/release/qw-bridge "$bin/qw-bridge"
 install -Dm755 claude-desktop-x11 "$bin/claude-desktop"
 [ -e "$conf/qw-bridge/config.toml" ] || install -Dm644 config.example.toml "$conf/qw-bridge/config.toml"
 say "installed qw-bridge and the claude-desktop wrapper in $bin"
@@ -58,11 +60,11 @@ fi
     say "WARNING: $bin has to come before /usr/bin in PATH, or Claude Desktop won't start through the wrapper and Hyprland won't find qw-bridge"
 
 if [ -z "$relogin" ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ -n "${DISPLAY:-}" ]; then
-    pkill -f "$bridge" && sleep 0.5 || true
+    pkill -x qw-bridge && sleep 0.5 || true
     # started by Hyprland like at login, so it doesn't die with whatever terminal or tool ran this script
     hyprctl eval "hl.exec_cmd([[$bin/qw-bridge 2>\"\$XDG_RUNTIME_DIR/qw-bridge.log\"]])" >/dev/null
     sleep 2
-    if ! pgrep -f "$bridge" >/dev/null; then
+    if ! pgrep -x qw-bridge >/dev/null; then
         tail -n 5 "$XDG_RUNTIME_DIR/qw-bridge.log" >&2
         die "qw-bridge didn't start, the lines above are the end of its log"
     fi

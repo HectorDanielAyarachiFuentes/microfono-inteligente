@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/qw-core",
+    "quick-write-windows",
+    "crates/qw-bridge",
+    "tools/x11-trace",
+]

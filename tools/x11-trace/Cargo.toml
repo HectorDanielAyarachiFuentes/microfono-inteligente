@@ -1,0 +1,9 @@
+[package]
+name = "x11-trace"
+version = "0.2.0"
+edition = "2021"
+description = "Logs keyboard-related X11 traffic between clients and X server"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1.1.7", features = ["fs", "net"] }
+x11rb = { version = "0.14.0", features = ["xinput", "xtest"] }

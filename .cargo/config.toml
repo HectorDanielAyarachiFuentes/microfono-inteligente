@@ -1,0 +1,5 @@
+[env]
+# whisper-rs-sys passes MSVC-only `/utf-8` on Windows unless CMAKE_CXX_FLAGS is defined.
+CMAKE_CXX_FLAGS = { value = " ", force = false }
+# On MinGW, ggml clears CMAKE_STATIC_LIBRARY_PREFIX to "", causing rustc -lstatic=ggml to fail.
+CMAKE_PROJECT_INCLUDE = { value = ".cargo/whisper-cmake.cmake", relative = true, force = false }
