@@ -1,0 +1,13 @@
+# ~/.config/qw-bridge/config.toml
+
+# Quick write refuses terminals. Set this to dictate into them anyway (pasted with Ctrl+Shift+V).
+dictate_in_terminals = false
+
+# hold:  the key you physically hold
+# sends: the key quick write's "Dictate" is set to in Claude Desktop (right-ctrl, right-shift or right-alt)
+# delay: seconds the key has to be held alone before it counts. Use 0 for keys you never type with.
+# hold and sends can't be the same key. Double-tap for hands-free needs a delay above 0.
+[[trigger]]
+hold = "right-shift"
+sends = "right-ctrl"
+delay = 0.25

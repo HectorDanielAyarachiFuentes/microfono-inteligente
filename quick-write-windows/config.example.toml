@@ -1,0 +1,73 @@
+# quick-write-windows config
+# Placed at config.toml (next to the app or in %APPDATA%\quick-write\config.toml)
+
+# Terminals block paste by default or use Ctrl+Shift+V depending on the terminal.
+# Set to true to dictate into terminals (Windows Terminal, PowerShell, cmd, Alacritty, WezTerm, etc.).
+dictate_in_terminals = false
+
+# Shortcut used when pasting into terminals ("ctrl+shift+v" or "ctrl+v" or "shift+insert")
+terminal_paste = "ctrl+shift+v"
+
+# Restore the previous clipboard text after pasting the dictation
+restore_clipboard = true
+restore_delay = 1.5
+
+# Maximum seconds for hands-free (double-tap) recording before auto-stopping
+hands_free_limit = 115
+
+# hold:  the key you physically hold
+# delay: seconds the key has to be held alone before recording starts (0 for dedicated key; >0 needed for double-tap)
+# mode:  "dictate" (clean speech-to-text) or "rewrite" (AI write/summarize from spoken instructions)
+# Supported keys:
+#   left-ctrl, right-ctrl, left-shift, right-shift, left-alt, right-alt,
+#   left-super (left-win), right-super (right-win), caps-lock, menu,
+#   insert, pause, scroll-lock, f1..f12
+[[trigger]]
+hold = "right-shift"
+delay = 0.25
+mode = "dictate"
+
+[[trigger]]
+hold = "right-ctrl"
+delay = 0.25
+mode = "rewrite"
+
+[backend]
+# "auto" (uses Gemini API when GEMINI_API_KEY is configured, otherwise local faster-whisper)
+# "gemini" (prefer Gemini API) or "whisper" (100% offline faster-whisper)
+provider = "auto"
+fallback_to_whisper = true
+rewrite_with_clipboard = false
+
+[gemini]
+# Paste your key from https://aistudio.google.com/app/api-keys (or set GEMINI_API_KEY env var)
+api_key = ""
+model = "gemini-helium"
+fallback_models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+thinking_level = "minimal"
+timeout = 15.0
+
+[whisper]
+# Model size: "tiny", "base", "small", "medium", "large-v3-turbo"
+model = "small"
+
+# Language code: "es" (Spanish), "en" (English), "auto" (auto-detect), etc.
+language = "es"
+
+# Device: "auto" (uses CUDA if working, otherwise CPU), "cpu", or "cuda"
+device = "auto"
+
+# Compute type: "auto", "int8", "float16", "float32"
+compute_type = "auto"
+
+# Optional beam size (1 = fastest greedy, 5 = highest accuracy)
+beam_size = 5
+
+# Optional context prompt to improve spelling of names, tech terms, etc.
+initial_prompt = ""
+
+[audio]
+# Optional specific microphone device index or substring (empty = Windows default microphone)
+device = ""
+sample_rate = 16000
+min_duration = 0.25

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Quick write only switches on in an X11 session, so Claude Desktop runs on XWayland and is told it's X11.
+# Install as ~/.local/bin/claude-desktop, ahead of /usr/bin in PATH.
+XDG_SESSION_TYPE=x11 exec /usr/bin/claude-desktop --ozone-platform=x11 "$@"
